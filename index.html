@@ -53,12 +53,11 @@
             <label class="col-xs-3 control-label" for="encryption">加密协议</label>
             <div class="col-xs-9">
               <select class="form-control" id="encryption">
-                <option value="WPA3" selected>WPA3</option>
-                <option value="WPA2">WPA2</option>
-                <option value="WPA">WPA/WPA2</option>
+                <option value="WPA" selected>WPA / WPA2 / WPA3</option>
                 <option value="WEP">WEP</option>
                 <option value="nopass">无密码 (nopass)</option>
               </select>
+              <span class="help-block">扫码规范仅支持 T:WPA / T:WEP / T:nopass。WPA3 会写入 T:WPA，由手机与路由器协商实际协议（iPhone 可用）。</span>
             </div>
           </div>
           <div class="form-group">

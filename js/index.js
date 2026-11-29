@@ -22,15 +22,29 @@ function escape_string(string, quote_hex) {
 	return output;
 }
 
+// WIFI QR (ZXing) only allows T:WPA | T:WEP | T:nopass.
+// T:WPA means "passphrase network" and covers WPA/WPA2/WPA3 — phones
+// (including iPhone) reject T:WPA3 / T:WPA2 silently.
+function qr_security_type(encryption) {
+	if (encryption === 'WEP' || encryption === 'nopass') {
+		return encryption;
+	}
+	return 'WPA';
+}
+
 function build_wifi_payload(ssid, key, encryption, hidden) {
-	// Standard WIFI: QR payload — trailing ";;" keeps optional-field parsing compatible
+	var type = qr_security_type(encryption);
+	if (type === 'nopass') {
+		key = '';
+	}
+	// Trailing ";;" keeps optional-field parsing compatible on iOS/Android
 	var qrstring =
 		'WIFI:S:' +
 		escape_string(ssid, false) +
 		';T:' +
-		encryption +
+		type +
 		';P:' +
-		escape_string(key, encryption === 'WEP') + ';';
+		escape_string(key, type === 'WEP') + ';';
 
 	if (hidden) {
 		qrstring += 'H:true;';
