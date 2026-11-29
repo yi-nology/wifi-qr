@@ -1,6 +1,10 @@
-# Wifi二维码 (wifi-qr)
+# Wi-Fi 二维码 (wifi-qr)
 
-通用的 Wi-Fi QR 生成工具：填写 SSID / 密码，生成可扫码连网的二维码，支持预览、打印和下载 PNG。
+在浏览器本地生成 Wi-Fi 二维码：填写 SSID / 密码，实时预览，支持打印海报与下载 PNG。密码不会上传。
+
+## 在线 Demo
+
+https://yi-nology.github.io/wifi-qr/
 
 ## 本地运行
 
@@ -12,22 +16,33 @@ python3 -m http.server 8765
 # 浏览器打开 http://127.0.0.1:8765/
 ```
 
-依赖（Bootstrap、jQuery、jquery.qrcode）已放在仓库内，可离线使用。
+依赖（jQuery、jquery.qrcode）已放在仓库内，可离线使用。
 
 ## 使用
 
-1. 填写 **SSID** 和 **密码**
-2. 选择加密协议（WPA/WPA2/WPA3、WEP、无密码）
-3. 可选：隐藏网络、打印时隐藏密码
-4. 点击 **生成预览**，再 **打印** 或 **下载二维码**
+1. 填写 **网络名称 SSID** 和 **密码**
+2. 选择安全类型（WPA/WPA2/WPA3、WEP、开放网络）
+3. 可选：隐藏网络、打印时不显示密码
+4. 点击 **生成二维码**（输入时也会自动刷新预览）
+5. **下载 PNG** 或 **打印**
 
 手机用系统相机扫码即可加入网络（需 SSID/密码正确且在信号范围内）。
 
-> **iPhone 说明：** Wi-Fi QR 规范只有 `T:WPA` / `T:WEP` / `T:nopass`，没有 `T:WPA3`。
-> 本工具会把 WPA/WPA2/WPA3 都写成 `T:WPA`，由手机与路由器协商实际协议；这是 iPhone 能弹出「加入网络」的正确格式。
+### iPhone 说明
+
+Wi-Fi QR 规范只有 `T:WPA` / `T:WEP` / `T:nopass`，**没有** `T:WPA3`。  
+本工具会把 WPA/WPA2/WPA3 都写成 `T:WPA`，由手机与路由器协商实际协议——这是 iPhone 能弹出「加入网络」的正确格式。
+
+## 界面特性
+
+- 左右分栏：表单 + 实时预览（移动端纵向堆叠）
+- 密码可见性开关、行内状态提示（不用 `alert`）
+- 隐私标识「密码不上传」
+- 可展开查看/复制二维码原始内容（调试）
+- 打印样式单独优化，海报排版适合贴墙
 
 ## 说明
 
 - 密码仅在浏览器本地生成二维码，不会上传或存储
 - 二维码内容格式：`WIFI:S:...;T:...;P:...;;`
-- Demo (GitHub Pages): https://yi-nology.github.io/wifi-qr/
+- 源码：https://github.com/yi-nology/wifi-qr

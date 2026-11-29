@@ -3,118 +3,171 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Wifi二维码 | 生成Wi-Fi二维码</title>
+    <title>Wi-Fi 二维码 · 本地生成，即扫即连</title>
+    <meta name="description" content="在浏览器本地生成 Wi-Fi 二维码，支持 WPA/WPA2/WPA3、隐藏网络，可打印或下载 PNG。密码不会上传。">
+    <meta property="og:title" content="Wi-Fi 二维码生成器">
+    <meta property="og:description" content="本地生成，扫码连网。密码不上传。">
     <meta property="og:image" content="img/example.png">
-    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23337ab7'/%3E%3Cpath d='M8 14c4.4-4 11.6-4 16 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11 18c2.8-2.5 7.2-2.5 10 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='2' fill='white'/%3E%3C/svg%3E">
+    <meta name="theme-color" content="#2563eb">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%232563eb'/%3E%3Cpath d='M8 14c4.4-4 11.6-4 16 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11 18c2.8-2.5 7.2-2.5 10 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='2' fill='white'/%3E%3C/svg%3E">
 
-    <link rel="stylesheet" type="text/css" href="css/screen.css" media="screen"/>
-    <link rel="stylesheet" type="text/css" href="css/print.css" media="print"/>
+    <link rel="stylesheet" href="css/screen.css">
+    <link rel="stylesheet" href="css/print.css">
 
-    <!-- Bootstrap (local copy, works offline) -->
-    <link rel="stylesheet" href="css/bootstrap.min.css">
-
-    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
     <script src="js/jquery-1.12.4.min.js"></script>
-
-    <script src="js/bootstrap.min.js"></script>
-
-    <!-- jQuery QR code plugin (local copy, works offline) -->
     <script src="js/jquery.qrcode.min.js"></script>
-
     <script src="js/index.js"></script>
-
   </head>
   <body>
-
-
-    <div class="container hidden-print">
-
-      <div class="row">
-
-        <div class="col-sm-9">
-          <h1>Wifi二维码 </h1>
-          <p class="lead">Wifi二维码 | 生成Wi-Fi二维码</p>
-
-        <form class="form-horizontal" onsubmit="return false;">
-          <div class="form-group">
-            <label class="col-xs-3 control-label" for="ssid">SSID</label>
-            <div class="col-xs-9">
-              <input type="text" class="form-control" id="ssid" placeholder="SSID" autocomplete="off" spellcheck="false"/>
+    <div class="app hidden-print">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="brand">
+            <span class="brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <path d="M5 10c3.5-3.2 10.5-3.2 14 0"/>
+                <path d="M8 14c2.2-2 5.8-2 8 0"/>
+                <circle cx="12" cy="18" r="1.4" fill="currentColor" stroke="none"/>
+              </svg>
+            </span>
+            <div class="brand-text">
+              <strong>Wi-Fi 二维码</strong>
+              <span>本地生成 · 扫码连网</span>
             </div>
           </div>
-          <div class="form-group">
-            <label class="col-xs-3 control-label" for="key">密码</label>
-            <div class="col-xs-9">
-              <input type="text" class="form-control" id="key" placeholder="Password" autocomplete="off" spellcheck="false" />
-              <span class="help-block">它不会储存，你可以放心使用.</span>
-            </div>
+          <div class="privacy-chip" title="所有计算都在你的浏览器完成">
+            <span class="dot"></span>
+            密码不上传
           </div>
-          <div class="form-group">
-            <label class="col-xs-3 control-label" for="encryption">加密协议</label>
-            <div class="col-xs-9">
-              <select class="form-control" id="encryption">
-                <option value="WPA" selected>WPA / WPA2 / WPA3</option>
-                <option value="WEP">WEP</option>
-                <option value="nopass">无密码 (nopass)</option>
-              </select>
-              <span class="help-block">扫码规范仅支持 T:WPA / T:WEP / T:nopass。WPA3 会写入 T:WPA，由手机与路由器协商实际协议（iPhone 可用）。</span>
-            </div>
-          </div>
-          <div class="form-group">
-            <div class="col-xs-offset-3 col-xs-9">
-              <div class="checkbox">
-                <label>
-                  <input type="checkbox" id="hidden"> 网络隐藏/不可见
-                </label>
-              </div>
-            </div>
-          </div>
-          <div class="form-group">
-            <div class="col-xs-offset-3 col-xs-9">
-              <div class="checkbox">
-                <label>
-                  <input type="checkbox" id="hide-key"> 打印隐藏密码
-                  <span class="help-block">你仍然可以从二维码中获得连接方法</span>
-                </label>
-              </div>
-            </div>
-          </div>
-          <div class="form-group">
-            <div class="col-xs-offset-3 col-xs-9">
-              <button type="button" class="btn btn-primary" id="btn-generate">生成预览</button>
-              <button type="button" class="btn btn-default" id="btn-print" disabled>打印</button>
-              <button type="button" class="btn btn-default" id="btn-download" disabled>下载二维码</button>
-            </div>
-          </div>
-        </form>
         </div>
+      </header>
 
-        <div class="example thumbnail col-sm-3"><img src="img/example.png" alt="示例"></div>
+      <main class="layout">
+        <!-- Form -->
+        <section class="card form-card" aria-label="网络信息">
+          <div class="card-head">
+            <h1>填写网络信息</h1>
+            <p>生成可被 iPhone / Android 相机识别的 Wi-Fi 二维码</p>
+          </div>
 
-      </div>
+          <form id="wifi-form" onsubmit="return false;" novalidate>
+            <div class="field">
+              <label for="ssid">网络名称 SSID</label>
+              <input type="text" id="ssid" name="ssid" placeholder="例如：HomeNet" autocomplete="off" spellcheck="false" maxlength="32">
+              <p class="hint" id="ssid-hint">区分大小写，请与路由器完全一致</p>
+            </div>
+
+            <div class="field">
+              <label for="key">密码</label>
+              <div class="input-wrap">
+                <input type="password" id="key" name="key" placeholder="Wi-Fi 密码" autocomplete="off" spellcheck="false">
+                <button type="button" class="icon-btn" id="btn-toggle-key" aria-label="显示密码" title="显示/隐藏密码">
+                  <svg class="eye-open" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+                  <svg class="eye-closed" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" hidden><path d="M3 3l18 18M10.6 10.6A3 3 0 0012 15a3 3 0 002.4-1.2M6.7 6.7C4.2 8.3 2.5 12 2.5 12S6 19 12 19c1.7 0 3.2-.4 4.5-1M17.5 15.5c2-1.6 4-3.5 4-3.5S18 5 12 5c-.7 0-1.4.1-2 .3"/></svg>
+                </button>
+              </div>
+              <p class="hint">仅在本机生成，不会保存或上传</p>
+            </div>
+
+            <div class="field">
+              <label for="encryption">安全类型</label>
+              <div class="select-wrap">
+                <select id="encryption" name="encryption">
+                  <option value="WPA" selected>WPA / WPA2 / WPA3（推荐）</option>
+                  <option value="WEP">WEP（老旧设备）</option>
+                  <option value="nopass">无密码开放网络</option>
+                </select>
+              </div>
+              <p class="hint">扫码规范写入 <code>T:WPA</code>，由手机与路由器协商实际协议，iPhone 可直接加入</p>
+            </div>
+
+            <div class="toggles">
+              <label class="toggle">
+                <input type="checkbox" id="hidden">
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <strong>隐藏网络</strong>
+                  <em>SSID 不广播时开启</em>
+                </span>
+              </label>
+              <label class="toggle">
+                <input type="checkbox" id="hide-key">
+                <span class="switch" aria-hidden="true"></span>
+                <span class="toggle-text">
+                  <strong>打印时不显示密码</strong>
+                  <em>二维码仍可连接</em>
+                </span>
+              </label>
+            </div>
+
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="btn-generate">生成二维码</button>
+              <button type="button" class="btn btn-ghost" id="btn-download" disabled>下载 PNG</button>
+              <button type="button" class="btn btn-ghost" id="btn-print" disabled>打印</button>
+            </div>
+
+            <div class="status" id="status" role="status" aria-live="polite" hidden></div>
+          </form>
+
+          <details class="payload" id="payload-box">
+            <summary>查看二维码内容（调试）</summary>
+            <code id="payload-text">—</code>
+            <button type="button" class="btn btn-mini" id="btn-copy">复制</button>
+          </details>
+        </section>
+
+        <!-- Preview -->
+        <section class="card preview-card" aria-label="二维码预览">
+          <div class="card-head">
+            <h2>预览</h2>
+            <p id="preview-meta">填写左侧信息后自动生成</p>
+          </div>
+
+          <div class="empty-state" id="empty-state">
+            <div class="empty-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48" width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="8" y="8" width="14" height="14" rx="2"/>
+                <rect x="26" y="8" width="14" height="14" rx="2"/>
+                <rect x="8" y="26" width="14" height="14" rx="2"/>
+                <path d="M26 26h6v6h-6zM34 34h6v6h-6zM26 38h6M38 26h2"/>
+              </svg>
+            </div>
+            <p>二维码预览会显示在这里</p>
+            <span>支持打印海报与下载 PNG</span>
+          </div>
+
+          <div class="print poster" id="poster">
+            <div class="wifi">
+              <img src="img/wifi.svg" alt="">
+            </div>
+            <div class="ssid">
+              <span class="text"></span>
+            </div>
+            <div class="key">
+              <span class="img"><img src="img/key.svg" alt=""></span>
+              <span class="text"></span>
+            </div>
+            <div class="qr-frame">
+              <div id="qrcode"></div>
+            </div>
+            <div class="badges" id="badges">
+              <span class="badge" id="badge-type">WPA</span>
+              <span class="badge badge-soft" id="badge-hidden" hidden>隐藏网络</span>
+            </div>
+            <div class="source">Wi-Fi 二维码 · 本机生成</div>
+          </div>
+        </section>
+      </main>
 
       <footer class="footer">
-        <p>本地工具，密码不会上传。源码：<a href="https://github.com/yi-nology/wifi-qr">yi-nology/wifi-qr</a></p>
+        <p>
+          纯前端工具，密码不会离开你的浏览器。
+          <a href="https://github.com/yi-nology/wifi-qr" rel="noopener">GitHub</a>
+        </p>
+        <p class="footer-note">兼容 iPhone 相机 / Android 扫码 · 规范类型：T:WPA · T:WEP · T:nopass</p>
       </footer>
-
-    </div><!-- /.container -->
-
-    <div class="print">
-      <div class="wifi">
-        <img src="img/wifi.svg" alt="Wi-Fi" />
-      </div>
-      <div class="ssid">
-        <span class="text"></span>
-      </div>
-      <div class="key">
-        <span class="img">
-          <img src="img/key.svg" alt="密码" />
-        </span>
-        <span class="text"></span>
-      </div>
-      <div id="qrcode"></div>
-      <div class="source">Generated with Wifi二维码</div>
     </div>
 
+    <!-- Print-only poster lives inside .print above; app chrome hidden when printing -->
   </body>
 </html>

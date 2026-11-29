@@ -1,41 +1,86 @@
-@page  
-{ 
-    size: auto;   /* auto is the initial value */ 
-
-    /* this affects the margin in the printer settings */ 
-    margin: 20mm 20mm 20mm 20mm;  
-} 
-.print .wifi {
-  text-align: center;
-}
-.print .wifi img {
-  width: 3cm;
-}
-.print .ssid {
-  text-align: center;
-  font-size: 70px;
-  font-weight: bold;
-}
-.print .key {
-  text-align: center;
-  font-size: 50px;
-}
-.print .key img {
-  text-align:center;
-  height: 1.5cm;
-  margin-right: 0.3cm;
-  vertical-align: middle
+/* Loaded always; rules apply only under @media print */
+@page {
+  size: auto;
+  margin: 18mm 16mm;
 }
 
-#qrcode {
-  margin-top: 1cm;
-  width: 100%;
-  text-align: center;
-}
-.source {
-  font-size: 10pt;
-  font-style: italic;
-  width: 100%;
-  text-align: center;
-  margin-top: 0.5cm;
+@media print {
+  body {
+    background: #fff !important;
+    color: #000;
+  }
+
+  .hidden-print,
+  .app {
+    display: none !important;
+  }
+
+  .print,
+  .poster {
+    display: block !important;
+    margin: 0 auto;
+    max-width: 160mm;
+    padding: 0;
+    border: 0 !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  .poster .wifi img {
+    width: 28mm;
+  }
+
+  .poster .ssid {
+    font-size: 42pt;
+    font-weight: 750;
+    margin-top: 4mm;
+    color: #000;
+  }
+
+  .poster .key {
+    font-size: 28pt;
+    color: #222;
+    margin-top: 2mm;
+  }
+
+  .poster .key img {
+    height: 8mm;
+    margin-right: 2mm;
+    opacity: 1;
+  }
+
+  .poster .qr-frame {
+    width: 78mm !important;
+    margin-top: 8mm !important;
+    padding: 4mm !important;
+    border: 1.5pt solid #111 !important;
+    border-radius: 3mm !important;
+    box-shadow: none !important;
+    background: #fff !important;
+  }
+
+  .poster #qrcode canvas {
+    width: 100% !important;
+    height: auto !important;
+  }
+
+  .poster .badges {
+    margin-top: 5mm;
+  }
+
+  .badge {
+    border: 1pt solid #333 !important;
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .poster .source {
+    margin-top: 6mm;
+    font-size: 10pt;
+    color: #444;
+  }
+
+  .empty-state {
+    display: none !important;
+  }
 }
