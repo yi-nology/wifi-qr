@@ -27,4 +27,4 @@ python3 -m http.server 8765
 
 - 密码仅在浏览器本地生成二维码，不会上传或存储
 - 二维码内容格式：`WIFI:S:...;T:...;P:...;;`
-- Demo: https://zy84338719.github.io/wifi-qr/
+- Demo (GitHub Pages): https://yi-nology.github.io/wifi-qr/
