@@ -1,25 +1,25 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-CN">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Wifi二维码 | 生成Wi-Fi二维码</title>
     <meta property="og:image" content="img/example.png">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23337ab7'/%3E%3Cpath d='M8 14c4.4-4 11.6-4 16 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Cpath d='M11 18c2.8-2.5 7.2-2.5 10 0' stroke='white' stroke-width='2.5' fill='none' stroke-linecap='round'/%3E%3Ccircle cx='16' cy='22' r='2' fill='white'/%3E%3C/svg%3E">
 
     <link rel="stylesheet" type="text/css" href="css/screen.css" media="screen"/>
     <link rel="stylesheet" type="text/css" href="css/print.css" media="print"/>
 
-    <!-- Latest compiled and minified CSS -->
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/css/bootstrap.min.css" integrity="sha384-BVYiiSIFeK1dGmJRAkycuHAHRg32OmUcww7on3RYdg4Va+PmSTsz/K68vbdEjh4u" crossorigin="anonymous">
+    <!-- Bootstrap (local copy, works offline) -->
+    <link rel="stylesheet" href="css/bootstrap.min.css">
 
     <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
     <script src="js/jquery-1.12.4.min.js"></script>
 
-    <!-- Latest compiled and minified JavaScript -->
-    <script src="https://maxcdn.bootstrapcdn.com/bootstrap/3.3.7/js/bootstrap.min.js" integrity="sha384-Tc5IQib027qvyjSMfHjOMaLkfuWVxZxUPnCJA7l2mCWNIpG9mGCD8wGNIcPD7Txa" crossorigin="anonymous"></script>
+    <script src="js/bootstrap.min.js"></script>
 
-    <!-- jQuery (necessary for Bootstrap's JavaScript plugins) -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery.qrcode/1.0/jquery.qrcode.min.js"></script>
+    <!-- jQuery QR code plugin (local copy, works offline) -->
+    <script src="js/jquery.qrcode.min.js"></script>
 
     <script src="js/index.js"></script>
 
@@ -29,25 +29,23 @@
 
     <div class="container hidden-print">
 
-<a href="https://github.com/zy84338719/wifi-qr"><img style="position: absolute; top: 0; right: 0; border: 0; z-index: 999;" src="https://camo.githubusercontent.com/365986a132ccd6a44c23a9169022c0b5c890c387/68747470733a2f2f73332e616d617a6f6e6177732e636f6d2f6769746875622f726962626f6e732f666f726b6d655f72696768745f7265645f6161303030302e706e67" alt="Fork me on GitHub" data-canonical-src="https://s3.amazonaws.com/github/ribbons/forkme_right_red_aa0000.png"></a>
-
       <div class="row">
 
         <div class="col-sm-9">
           <h1>Wifi二维码 </h1>
           <p class="lead">Wifi二维码 | 生成Wi-Fi二维码</p>
 
-        <form class="form-horizontal"  >
+        <form class="form-horizontal" onsubmit="return false;">
           <div class="form-group">
             <label class="col-xs-3 control-label" for="ssid">SSID</label>
             <div class="col-xs-9">
-              <input type="text" class="form-control" id="ssid" placeholder="SSID"/>
+              <input type="text" class="form-control" id="ssid" placeholder="SSID" autocomplete="off" spellcheck="false"/>
             </div>
           </div>
           <div class="form-group">
             <label class="col-xs-3 control-label" for="key">密码</label>
             <div class="col-xs-9">
-              <input type="text" class="form-control" id="key" placeholder="Password" />
+              <input type="text" class="form-control" id="key" placeholder="Password" autocomplete="off" spellcheck="false" />
               <span class="help-block">它不会储存，你可以放心使用.</span>
             </div>
           </div>
@@ -55,10 +53,11 @@
             <label class="col-xs-3 control-label" for="encryption">加密协议</label>
             <div class="col-xs-9">
               <select class="form-control" id="encryption">
-                <option value="WPA2">WPA3</option>
+                <option value="WPA3" selected>WPA3</option>
+                <option value="WPA2">WPA2</option>
                 <option value="WPA">WPA/WPA2</option>
-                <option>WEP</option>
-                <option>nopass</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">无密码 (nopass)</option>
               </select>
             </div>
           </div>
@@ -83,50 +82,40 @@
           </div>
           <div class="form-group">
             <div class="col-xs-offset-3 col-xs-9">
-              <button type="button" class="btn btn-primary" onclick="generate();">预览 &amp; 打印</button>
+              <button type="button" class="btn btn-primary" id="btn-generate">生成预览</button>
+              <button type="button" class="btn btn-default" id="btn-print" disabled>打印</button>
+              <button type="button" class="btn btn-default" id="btn-download" disabled>下载二维码</button>
             </div>
           </div>
         </form>
         </div>
 
-        <div class="example thumbnail col-sm-3"><img src="img/example.png"></div>
+        <div class="example thumbnail col-sm-3"><img src="img/example.png" alt="示例"></div>
 
       </div>
 
       <footer class="footer">
-        <p>Send <a href="https://murphyyi.com/#contact">feedback</a>.</p>
+        <p>本地工具，密码不会上传。源码：<a href="https://github.com/yi-nology/wifi-qr">yi-nology/wifi-qr</a></p>
       </footer>
-      
+
     </div><!-- /.container -->
 
     <div class="print">
       <div class="wifi">
-        <img src="img/wifi.svg" />
+        <img src="img/wifi.svg" alt="Wi-Fi" />
       </div>
-      <div class="ssid"> 
+      <div class="ssid">
         <span class="text"></span>
       </div>
       <div class="key">
         <span class="img">
-          <img src="img/key.svg" /> 
+          <img src="img/key.svg" alt="密码" />
         </span>
         <span class="text"></span>
       </div>
       <div id="qrcode"></div>
-      <div class="source">Generated on https://zy84338719.github.io/qr-wifi/</div>
+      <div class="source">Generated with Wifi二维码</div>
     </div>
-
-    <!-- Google Analytics -->
-    <script>
-      (function(i,s,o,g,r,a,m){i['GoogleAnalyticsObject']=r;i[r]=i[r]||function(){
-      (i[r].q=i[r].q||[]).push(arguments)},i[r].l=1*new Date();a=s.createElement(o),
-      m=s.getElementsByTagName(o)[0];a.async=1;a.src=g;m.parentNode.insertBefore(a,m)
-      })(window,document,'script','https://www.google-analytics.com/analytics.js','ga');
-
-      ga('create', 'UA-92556342-1', 'auto');
-      ga('send', 'pageview');
-
-    </script>
 
   </body>
 </html>

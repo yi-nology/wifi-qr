@@ -1,11 +1,43 @@
 .print {
   display: none;
 }
+
+/* On-screen preview of the print layout (still hidden when printing via media query) */
+.print.previewing {
+  display: block;
+  max-width: 480px;
+  margin: 1.5em auto;
+  padding: 1.25em;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+.print.previewing .ssid {
+  font-size: 28px;
+}
+
+.print.previewing .key {
+  font-size: 22px;
+}
+
+.print.previewing #qrcode canvas {
+  max-width: 100%;
+  height: auto !important;
+}
+
 .example {
   margin-top: 1em;
 }
+
 footer {
   border-top: 1px solid #e0e0e0;
   padding-top: 1em;
   margin-top: 1em;
+}
+
+#btn-print,
+#btn-download {
+  margin-left: 0.5em;
 }

@@ -2,66 +2,114 @@
 // https://github.com/evgeni/qifi
 // Author: Evgeni Golov
 // MIT License
-function escape_string (string) {
-		var to_escape = ['\\', ';', ',', ':', '"'];
-		var hex_only = /^[0-9a-f]+$/i;
-		var output = "";
-		for (var i=0; i<string.length; i++) {
-				if($.inArray(string[i], to_escape) != -1) {
-						output += '\\'+string[i];
-				}
-				else {
-						output += string[i];
-				}
+
+// Escape WIFI: QR special characters.
+// quote_hex: only for WEP hex passwords (per WIFI QR convention).
+function escape_string(string, quote_hex) {
+	var to_escape = ['\\', ';', ',', ':', '"'];
+	var hex_only = /^[0-9a-f]+$/i;
+	var output = "";
+	for (var i = 0; i < string.length; i++) {
+		if ($.inArray(string[i], to_escape) != -1) {
+			output += '\\' + string[i];
+		} else {
+			output += string[i];
 		}
-		if (hex_only.test(output)) {
-				output = '"'+output+'"';
-		}
-		return output;
-};
-        
+	}
+	if (quote_hex && hex_only.test(output)) {
+		output = '"' + output + '"';
+	}
+	return output;
+}
+
+function build_wifi_payload(ssid, key, encryption, hidden) {
+	// Standard WIFI: QR payload — trailing ";;" keeps optional-field parsing compatible
+	var qrstring =
+		'WIFI:S:' +
+		escape_string(ssid, false) +
+		';T:' +
+		encryption +
+		';P:' +
+		escape_string(key, encryption === 'WEP') + ';';
+
+	if (hidden) {
+		qrstring += 'H:true;';
+	}
+
+	qrstring += ';';
+	return qrstring;
+}
+
 function generate() {
+	var ssid = $('#ssid').val();
+	var encryption = $('#encryption').val();
+	var hidden = $('#hidden').is(':checked');
+	var hide_key = $('#hide-key').is(':checked');
 
-		var ssid = $('#ssid').val();
-		var encryption = $('#encryption').val();
-		var hidden = $('#hidden').is(':checked');
-		var hide_key = $('#hide-key').is(':checked');
+	if (!$.trim(ssid)) {
+		alert('请先填写 SSID（网络名称）');
+		$('#ssid').focus();
+		return;
+	}
 
-		if (encryption != 'nopass') {
-				var key = $('#key').val();
-		} else {
-				var key = '';
-		}
+	var key = (encryption !== 'nopass') ? $('#key').val() : '';
+	var qrstring = build_wifi_payload(ssid, key, encryption, hidden);
 
-		var qrstring = 
-			'WIFI:S:' + 
-			escape_string(ssid) +
-			';T:' +
-			encryption +
-			';P:' +
-			escape_string(key) + ';';
+	$('.print .ssid .text').text(ssid);
+	$('.print .key .text').text(key);
 
-		if (hidden) {
-				qrstring += 'H:true';
-		}
+	$('#qrcode').empty();
+	$('#qrcode').qrcode({
+		width: 520,
+		height: 520,
+		text: qrstring
+	});
 
-		qrstring += ';';
+	if (hide_key) {
+		$('.print .key').hide();
+	} else {
+		$('.print .key').show();
+	}
 
-		$('.print .ssid .text').text(ssid);
-		$('.print .key .text').text(key);
+	// Show on-screen preview; print/download stay explicit user actions
+	$('.print').addClass('previewing');
+	$('#btn-print, #btn-download').prop('disabled', false);
+}
 
-		$('#qrcode').empty();
-		$('#qrcode').qrcode({
-			width: 520,
-			height: 520,
-			text: qrstring
-		});
+function download_qr() {
+	var canvas = $('#qrcode canvas')[0];
+	if (!canvas) {
+		alert('请先生成二维码');
+		return;
+	}
+	var ssid = $.trim($('#ssid').val()) || 'wifi';
+	var safe = ssid.replace(/[^\w.-]+/g, '_').slice(0, 40);
+	var a = document.createElement('a');
+	a.href = canvas.toDataURL('image/png');
+	a.download = 'wifi-qr-' + safe + '.png';
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+}
 
-		if (hide_key) {
-			$('.print .key').hide();
-		} else {
-			$('.print .key').show();
-		}
+function sync_key_field() {
+	var nopass = $('#encryption').val() === 'nopass';
+	$('#key').prop('disabled', nopass);
+	if (nopass) {
+		$('#key').val('');
+	}
+}
 
-		print(); 
-};
+$(function () {
+	$('#btn-generate').on('click', generate);
+	$('#btn-print').on('click', function () {
+		if ($('#btn-print').prop('disabled')) return;
+		window.print();
+	});
+	$('#btn-download').on('click', function () {
+		if ($('#btn-download').prop('disabled')) return;
+		download_qr();
+	});
+	$('#encryption').on('change', sync_key_field);
+	sync_key_field();
+});
