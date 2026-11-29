@@ -1,7 +1,7 @@
-/* Loaded always; rules apply only under @media print */
+/* Print: only the poster, editorial paper look */
 @page {
   size: auto;
-  margin: 18mm 16mm;
+  margin: 16mm 14mm;
 }
 
 @media print {
@@ -10,8 +10,12 @@
     color: #000;
   }
 
-  .hidden-print,
-  .app {
+  .page,
+  .hidden-print {
+    display: none !important;
+  }
+
+  .grain {
     display: none !important;
   }
 
@@ -19,68 +23,89 @@
   .poster {
     display: block !important;
     margin: 0 auto;
-    max-width: 160mm;
+    max-width: 150mm;
     padding: 0;
     border: 0 !important;
     box-shadow: none !important;
     background: #fff !important;
   }
 
-  .poster .wifi img {
-    width: 28mm;
-  }
-
-  .poster .ssid {
-    font-size: 42pt;
-    font-weight: 750;
-    margin-top: 4mm;
-    color: #000;
-  }
-
-  .poster .key {
-    font-size: 28pt;
-    color: #222;
-    margin-top: 2mm;
-  }
-
-  .poster .key img {
-    height: 8mm;
-    margin-right: 2mm;
-    opacity: 1;
-  }
-
-  .poster .qr-frame {
-    width: 78mm !important;
-    margin-top: 8mm !important;
-    padding: 4mm !important;
-    border: 1.5pt solid #111 !important;
-    border-radius: 3mm !important;
+  .poster-inner {
+    background: #fff !important;
+    border: 2pt solid #111 !important;
+    border-radius: 4mm !important;
     box-shadow: none !important;
+    padding: 8mm 7mm 6mm !important;
+  }
+
+  .poster-inner::before {
+    inset: 3mm !important;
+    border: 0.6pt solid #333 !important;
+    border-radius: 3mm !important;
+  }
+
+  .poster-wifi {
+    width: 22mm !important;
+  }
+
+  .poster-brand {
+    font-size: 8pt !important;
+    color: #333 !important;
+  }
+
+  .poster-ssid .label,
+  .poster-key .label {
+    font-size: 7pt !important;
+    color: #444 !important;
+  }
+
+  .poster-ssid .text {
+    font-size: 28pt !important;
+    color: #000 !important;
+  }
+
+  .poster-key .row {
+    font-size: 16pt !important;
+    color: #222 !important;
+  }
+
+  .key-icon {
+    height: 6mm !important;
+    opacity: 1 !important;
+  }
+
+  .poster-qr {
+    width: 72mm !important;
+    padding: 4mm !important;
+    border: 2pt solid #111 !important;
+    border-radius: 3mm !important;
+    box-shadow: 2mm 2mm 0 rgba(0, 0, 0, 0.08) !important;
     background: #fff !important;
   }
 
-  .poster #qrcode canvas {
+  .poster-qr #qrcode canvas {
     width: 100% !important;
     height: auto !important;
   }
 
-  .poster .badges {
-    margin-top: 5mm;
+  .tag {
+    background: #111 !important;
+    color: #fff !important;
+    border: 0 !important;
   }
 
-  .badge {
-    border: 1pt solid #333 !important;
+  .tag-ghost {
     background: #fff !important;
     color: #111 !important;
+    border: 1pt solid #111 !important;
   }
 
-  .poster .source {
-    margin-top: 6mm;
-    font-size: 10pt;
-    color: #444;
+  .poster-source {
+    font-size: 8pt !important;
+    color: #333 !important;
   }
 
-  .empty-state {
+  .empty {
     display: none !important;
   }
 }

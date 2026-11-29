@@ -1,5 +1,5 @@
 // Wi-Fi QR generator — local-only, iPhone-compatible WIFI: payloads.
-// Based on qifi (Evgeni Golov, MIT) with modern UX + T:WPA mapping.
+// Based on qifi (Evgeni Golov, MIT) with editorial UX + T:WPA mapping.
 
 function escape_string(string, quote_hex) {
 	var to_escape = ['\\', ';', ',', ':', '"'];
@@ -79,13 +79,20 @@ function readForm() {
 	};
 }
 
+function updateCounts() {
+	var ssidLen = (byId('ssid').value || '').length;
+	var keyLen = (byId('key').value || '').length;
+	byId('ssid-count').textContent = ssidLen + ' / 32';
+	byId('key-count').textContent = keyLen + ' / 64';
+}
+
 function updateBadges(encryption, hidden) {
 	var type = qr_security_type(encryption);
 	var label;
 	if (encryption === 'WPA') {
 		label = 'WPA / WPA2 / WPA3';
 	} else if (type === 'nopass') {
-		label = '开放网络';
+		label = 'OPEN';
 	} else {
 		label = 'WEP';
 	}
@@ -97,13 +104,13 @@ function renderPreview(opts) {
 	var payload = build_wifi_payload(opts.ssid, opts.key, opts.encryption, opts.hidden);
 	var poster = byId('poster');
 
-	poster.querySelector('.ssid .text').textContent = opts.ssid;
+	poster.querySelector('.poster-ssid .text').textContent = opts.ssid;
 	if (opts.encryption === 'nopass') {
-		poster.querySelector('.key .text').textContent = '无需密码';
+		poster.querySelector('.poster-key .text').textContent = '无需密码';
 	} else if (opts.hideKey && opts.key) {
-		poster.querySelector('.key .text').textContent = '••••••（已隐藏）';
+		poster.querySelector('.poster-key .text').textContent = '••••••（已隐藏）';
 	} else {
-		poster.querySelector('.key .text').textContent = opts.key;
+		poster.querySelector('.poster-key .text').textContent = opts.key;
 	}
 
 	byId('payload-text').textContent = payload;
@@ -111,7 +118,6 @@ function renderPreview(opts) {
 
 	var box = byId('qrcode');
 	box.innerHTML = '';
-	// 520px for crisp print/download; CSS scales it down on screen
 	$(box).qrcode({
 		width: 520,
 		height: 520,
@@ -141,11 +147,11 @@ function validate(opts) {
 	if (!opts.ssid) {
 		field.classList.add('has-error');
 		hint.textContent = '请填写网络名称 SSID';
-		hint.style.color = 'var(--danger)';
+		hint.style.color = 'var(--err)';
 		byId('ssid').focus();
 		return false;
 	}
-	hint.textContent = '区分大小写，请与路由器完全一致';
+	hint.textContent = '区分大小写，需与路由器完全一致';
 	return true;
 }
 
@@ -190,6 +196,7 @@ function sync_key_field() {
 	if (nopass) {
 		byId('key').value = '';
 	}
+	updateCounts();
 }
 
 function toggle_password() {
@@ -198,8 +205,8 @@ function toggle_password() {
 	var showing = input.type === 'text';
 	input.type = showing ? 'password' : 'text';
 	btn.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
-	btn.querySelector('.eye-open').hidden = showing;
-	btn.querySelector('.eye-closed').hidden = !showing;
+	btn.querySelector('.eye-on').hidden = showing;
+	btn.querySelector('.eye-off').hidden = !showing;
 }
 
 var liveTimer = null;
@@ -211,7 +218,24 @@ function scheduleLive() {
 			return;
 		}
 		runGenerate(form, { silent: true });
-	}, 180);
+	}, 160);
+}
+
+function fallbackCopy(text, done) {
+	var ta = document.createElement('textarea');
+	ta.value = text;
+	ta.setAttribute('readonly', '');
+	ta.style.position = 'fixed';
+	ta.style.left = '-9999px';
+	document.body.appendChild(ta);
+	ta.select();
+	try {
+		document.execCommand('copy');
+		done();
+	} catch (e) {
+		setStatus('err', '复制失败，请手动选择内容');
+	}
+	document.body.removeChild(ta);
 }
 
 function bind() {
@@ -232,7 +256,10 @@ function bind() {
 	byId('hide-key').addEventListener('change', scheduleLive);
 
 	['ssid', 'key'].forEach(function (id) {
-		byId(id).addEventListener('input', scheduleLive);
+		byId(id).addEventListener('input', function () {
+			updateCounts();
+			scheduleLive();
+		});
 	});
 
 	byId('btn-copy').addEventListener('click', function () {
@@ -256,24 +283,8 @@ function bind() {
 	byId('empty-state').classList.add('show');
 	byId('poster').classList.remove('show');
 	setActionsEnabled(false);
+	updateCounts();
 	sync_key_field();
-}
-
-function fallbackCopy(text, done) {
-	var ta = document.createElement('textarea');
-	ta.value = text;
-	ta.setAttribute('readonly', '');
-	ta.style.position = 'fixed';
-	ta.style.left = '-9999px';
-	document.body.appendChild(ta);
-	ta.select();
-	try {
-		document.execCommand('copy');
-		done();
-	} catch (e) {
-		setStatus('err', '复制失败，请手动选择内容');
-	}
-	document.body.removeChild(ta);
 }
 
 // Expose for debugging / tests
