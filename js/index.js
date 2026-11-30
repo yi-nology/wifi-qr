@@ -80,7 +80,8 @@ function readForm() {
 		key: byId('key').value || '',
 		encryption: byId('encryption').value,
 		hidden: byId('hidden').checked,
-		hideKey: byId('hide-key').checked
+		// show-key ON → poster shows plaintext; default OFF → dots only
+		hideKey: !byId('show-key').checked
 	};
 }
 
@@ -107,7 +108,7 @@ function updateBadges(encryption, hidden) {
 
 function displayPassword(opts) {
 	if (opts.encryption === 'nopass') return '无需密码';
-	if (opts.hideKey && opts.key) return '••••••（已隐藏）';
+	if (opts.hideKey && opts.key) return '••••••';
 	return opts.key || '';
 }
 
@@ -300,7 +301,7 @@ function export_poster() {
 		y += 48;
 		ctx.fillStyle = '#7a756c';
 		ctx.font = '550 24px "Avenir Next", "PingFang SC", sans-serif';
-		ctx.fillText('••••••（已隐藏）', W / 2, y);
+		ctx.fillText('••••••', W / 2, y);
 	}
 
 	// QR card
@@ -442,7 +443,7 @@ function bind() {
 		scheduleLive();
 	});
 	byId('hidden').addEventListener('change', scheduleLive);
-	byId('hide-key').addEventListener('change', scheduleLive);
+	byId('show-key').addEventListener('change', scheduleLive);
 
 	['ssid', 'key'].forEach(function (id) {
 		byId(id).addEventListener('input', function () {

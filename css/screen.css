@@ -348,8 +348,10 @@ code {
   position: relative;
 }
 
-.input-line input {
-  padding-right: 44px;
+/* Beat `.field input[type=...]` padding so the eye never sits under text */
+.field .input-line input[type="text"],
+.field .input-line input[type="password"] {
+  padding-right: 48px;
 }
 
 .eye {
