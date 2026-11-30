@@ -373,6 +373,16 @@ code {
   background: rgba(20, 20, 20, 0.04);
 }
 
+/* SVG does not honor the HTML hidden attribute reliably */
+.eye svg[hidden],
+.eye svg.is-hidden {
+  display: none !important;
+}
+
+.eye svg {
+  grid-area: 1 / 1;
+}
+
 .select-line::after {
   content: "";
   position: absolute;
@@ -556,10 +566,37 @@ code {
   font-size: 13.5px;
   font-weight: 550;
   border: 1px solid transparent;
+  animation: rise-in 0.28s ease both;
 }
 
 .status[hidden] {
   display: none !important;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.poster.show .poster-inner {
+  animation: poster-in 0.4s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes poster-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .status.ok {
@@ -790,6 +827,21 @@ code {
 .poster-foot {
   margin-top: 16px;
   text-align: center;
+}
+
+.poster-actions {
+  display: none;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.poster.show .poster-actions {
+  display: flex;
+}
+
+.poster-actions .btn-tiny {
+  background: rgba(20, 20, 20, 0.04);
 }
 
 .tags {

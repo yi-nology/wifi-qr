@@ -60,6 +60,11 @@ function setStatus(kind, message) {
 		return;
 	}
 	el.hidden = false;
+	// retrigger animation
+	el.style.animation = 'none';
+	/* force reflow */
+	void el.offsetHeight;
+	el.style.animation = '';
 	el.className = 'status ' + kind;
 	el.textContent = message;
 }
@@ -100,21 +105,22 @@ function updateBadges(encryption, hidden) {
 	byId('badge-hidden').hidden = !hidden;
 }
 
+function displayPassword(opts) {
+	if (opts.encryption === 'nopass') return '无需密码';
+	if (opts.hideKey && opts.key) return '••••••（已隐藏）';
+	return opts.key || '';
+}
+
 function renderPreview(opts) {
 	var payload = build_wifi_payload(opts.ssid, opts.key, opts.encryption, opts.hidden);
 	var poster = byId('poster');
 
 	poster.querySelector('.poster-ssid .text').textContent = opts.ssid;
-	if (opts.encryption === 'nopass') {
-		poster.querySelector('.poster-key .text').textContent = '无需密码';
-	} else if (opts.hideKey && opts.key) {
-		poster.querySelector('.poster-key .text').textContent = '••••••（已隐藏）';
-	} else {
-		poster.querySelector('.poster-key .text').textContent = opts.key;
-	}
+	poster.querySelector('.poster-key .text').textContent = displayPassword(opts);
 
 	byId('payload-text').textContent = payload;
 	updateBadges(opts.encryption, opts.hidden);
+	updateCounts();
 
 	var box = byId('qrcode');
 	box.innerHTML = '';
@@ -125,8 +131,15 @@ function renderPreview(opts) {
 	});
 
 	byId('empty-state').classList.remove('show');
+	poster.classList.remove('show');
+	// restart entrance animation
+	void poster.offsetHeight;
 	poster.classList.add('show');
 	setActionsEnabled(true);
+
+	// copy-password only when a real password is on the poster
+	var canCopy = opts.encryption !== 'nopass' && !!opts.key && !opts.hideKey;
+	byId('btn-copy-pass').hidden = !canCopy;
 
 	var meta = [opts.ssid];
 	if (opts.encryption === 'nopass') meta.push('开放网络');
@@ -151,6 +164,17 @@ function validate(opts) {
 		byId('ssid').focus();
 		return false;
 	}
+
+	// Password required for secured networks
+	if (opts.encryption !== 'nopass' && !opts.key) {
+		var keyField = byId('key').closest('.field');
+		keyField.classList.add('has-error');
+		setStatus('err', '请填写 Wi-Fi 密码（开放网络可留空）');
+		byId('key').focus();
+		return false;
+	}
+	byId('key').closest('.field').classList.remove('has-error');
+
 	hint.textContent = '区分大小写，需与路由器完全一致';
 	return true;
 }
@@ -159,7 +183,9 @@ function runGenerate(opts, options) {
 	options = options || {};
 	var form = opts || readForm();
 	if (!validate(form)) {
-		if (options.silent !== true) {
+		if (options.silent !== true && form.ssid) {
+			// status already set in validate for password case
+		} else if (options.silent !== true) {
 			setStatus('err', '请先填写网络名称 SSID');
 		}
 		return null;
@@ -173,6 +199,19 @@ function runGenerate(opts, options) {
 	return payload;
 }
 
+function safeFilename(ssid) {
+	return (ssid || 'wifi').replace(/[^\w.-]+/g, '_').slice(0, 40) || 'wifi';
+}
+
+function triggerDownload(href, filename) {
+	var a = document.createElement('a');
+	a.href = href;
+	a.download = filename;
+	document.body.appendChild(a);
+	a.click();
+	document.body.removeChild(a);
+}
+
 function download_qr() {
 	var canvas = byId('qrcode').querySelector('canvas');
 	if (!canvas) {
@@ -180,14 +219,130 @@ function download_qr() {
 		return;
 	}
 	var form = readForm();
-	var safe = (form.ssid || 'wifi').replace(/[^\w.-]+/g, '_').slice(0, 40);
-	var a = document.createElement('a');
-	a.href = canvas.toDataURL('image/png');
-	a.download = 'wifi-qr-' + safe + '.png';
-	document.body.appendChild(a);
-	a.click();
-	document.body.removeChild(a);
-	setStatus('ok', '已下载 wifi-qr-' + safe + '.png');
+	var name = 'wifi-qr-' + safeFilename(form.ssid) + '.png';
+	triggerDownload(canvas.toDataURL('image/png'), name);
+	setStatus('ok', '已下载 ' + name);
+}
+
+// Compose a full poster PNG (SSID + password + QR) for sharing/printing
+function export_poster() {
+	var qrCanvas = byId('qrcode').querySelector('canvas');
+	if (!qrCanvas) {
+		setStatus('err', '请先生成二维码');
+		return;
+	}
+
+	var form = readForm();
+	var showPass = form.encryption !== 'nopass' && !form.hideKey;
+	var passText = displayPassword(form);
+
+	var W = 900;
+	var pad = 64;
+	var qrSize = 560;
+	var headH = 120;
+	var ssidH = 110;
+	var passH = showPass ? 90 : 0;
+	var footH = 100;
+	var H = pad + headH + ssidH + passH + qrSize + footH + pad;
+
+	var c = document.createElement('canvas');
+	c.width = W;
+	c.height = H;
+	var ctx = c.getContext('2d');
+
+	// paper background
+	ctx.fillStyle = '#f3f0e9';
+	ctx.fillRect(0, 0, W, H);
+
+	// inner frame
+	ctx.strokeStyle = 'rgba(20,20,20,0.2)';
+	ctx.lineWidth = 3;
+	roundRect(ctx, 28, 28, W - 56, H - 56, 28);
+	ctx.stroke();
+
+	// brand row
+	ctx.fillStyle = '#141414';
+	ctx.font = '700 22px "Avenir Next", "PingFang SC", sans-serif';
+	ctx.textAlign = 'left';
+	ctx.fillText('WIFI / QR', pad + 8, pad + 40);
+	ctx.textAlign = 'right';
+	ctx.fillStyle = '#7a756c';
+	ctx.font = '600 16px "Avenir Next", "PingFang SC", sans-serif';
+	ctx.fillText('Wi-Fi · Join', W - pad - 8, pad + 40);
+
+	// network
+	var y = pad + headH;
+	ctx.textAlign = 'center';
+	ctx.fillStyle = '#7a756c';
+	ctx.font = '700 14px "Avenir Next", "PingFang SC", sans-serif';
+	ctx.fillText('NETWORK', W / 2, y);
+	y += 52;
+	ctx.fillStyle = '#141414';
+	ctx.font = '750 48px "Avenir Next", "PingFang SC", sans-serif';
+	ctx.fillText(form.ssid, W / 2, y);
+
+	// password
+	if (showPass) {
+		y += 48;
+		ctx.fillStyle = '#7a756c';
+		ctx.font = '700 14px "Avenir Next", "PingFang SC", sans-serif';
+		ctx.fillText('PASSWORD', W / 2, y);
+		y += 44;
+		ctx.fillStyle = '#3d3a35';
+		ctx.font = '550 32px "Avenir Next", "PingFang SC", sans-serif';
+		ctx.fillText(passText, W / 2, y);
+	} else if (form.encryption === 'nopass') {
+		y += 48;
+		ctx.fillStyle = '#7a756c';
+		ctx.font = '550 24px "Avenir Next", "PingFang SC", sans-serif';
+		ctx.fillText('无需密码', W / 2, y);
+	} else if (form.hideKey) {
+		y += 48;
+		ctx.fillStyle = '#7a756c';
+		ctx.font = '550 24px "Avenir Next", "PingFang SC", sans-serif';
+		ctx.fillText('••••••（已隐藏）', W / 2, y);
+	}
+
+	// QR card
+	var qx = (W - qrSize) / 2;
+	var qy = y + 48;
+	ctx.fillStyle = '#fffdf8';
+	ctx.strokeStyle = '#141414';
+	ctx.lineWidth = 4;
+	roundRect(ctx, qx, qy, qrSize, qrSize, 28);
+	ctx.fill();
+	ctx.stroke();
+
+	// quiet zone inside card
+	var inner = qrSize - 64;
+	var ix = qx + 32;
+	var iy = qy + 32;
+	ctx.drawImage(qrCanvas, ix, iy, inner, inner);
+
+	// footer
+	var fy = qy + qrSize + 48;
+	ctx.textAlign = 'center';
+	ctx.fillStyle = '#141414';
+	ctx.font = '700 16px "Avenir Next", "PingFang SC", sans-serif';
+	var typeLabel = form.encryption === 'WPA' ? 'WPA / WPA2 / WPA3' : form.encryption === 'nopass' ? 'OPEN' : 'WEP';
+	ctx.fillText(typeLabel + (form.hidden ? '  ·  HIDDEN' : ''), W / 2, fy);
+	ctx.fillStyle = '#7a756c';
+	ctx.font = '600 14px "Avenir Next", "PingFang SC", sans-serif';
+	ctx.fillText('SCAN TO CONNECT · GENERATED LOCALLY', W / 2, fy + 32);
+
+	var name = 'wifi-poster-' + safeFilename(form.ssid) + '.png';
+	triggerDownload(c.toDataURL('image/png'), name);
+	setStatus('ok', '已导出海报 ' + name);
+}
+
+function roundRect(ctx, x, y, w, h, r) {
+	ctx.beginPath();
+	ctx.moveTo(x + r, y);
+	ctx.arcTo(x + w, y, x + w, y + h, r);
+	ctx.arcTo(x + w, y + h, x, y + h, r);
+	ctx.arcTo(x, y + h, x, y, r);
+	ctx.arcTo(x, y, x + w, y, r);
+	ctx.closePath();
 }
 
 function sync_key_field() {
@@ -195,6 +350,7 @@ function sync_key_field() {
 	byId('key').disabled = nopass;
 	if (nopass) {
 		byId('key').value = '';
+		byId('key').closest('.field').classList.remove('has-error');
 	}
 	updateCounts();
 }
@@ -202,11 +358,14 @@ function sync_key_field() {
 function toggle_password() {
 	var input = byId('key');
 	var btn = byId('btn-toggle-key');
-	var showing = input.type === 'text';
-	input.type = showing ? 'password' : 'text';
-	btn.setAttribute('aria-label', showing ? '显示密码' : '隐藏密码');
-	btn.querySelector('.eye-on').hidden = showing;
-	btn.querySelector('.eye-off').hidden = !showing;
+	// flip visibility
+	input.type = input.type === 'text' ? 'password' : 'text';
+	var nowShowing = input.type === 'text';
+	btn.setAttribute('aria-label', nowShowing ? '隐藏密码' : '显示密码');
+	btn.setAttribute('aria-pressed', nowShowing ? 'true' : 'false');
+	// password visible → eye-off; password hidden → eye-on
+	btn.querySelector('.eye-on').classList.toggle('is-hidden', nowShowing);
+	btn.querySelector('.eye-off').classList.toggle('is-hidden', !nowShowing);
 }
 
 var liveTimer = null;
@@ -217,11 +376,15 @@ function scheduleLive() {
 		if (!form.ssid) {
 			return;
 		}
+		// live preview: only regenerate when password present or open network
+		if (form.encryption !== 'nopass' && !form.key) {
+			return;
+		}
 		runGenerate(form, { silent: true });
 	}, 160);
 }
 
-function fallbackCopy(text, done) {
+function fallbackCopy(text, done, fail) {
 	var ta = document.createElement('textarea');
 	ta.value = text;
 	ta.setAttribute('readonly', '');
@@ -233,9 +396,25 @@ function fallbackCopy(text, done) {
 		document.execCommand('copy');
 		done();
 	} catch (e) {
-		setStatus('err', '复制失败，请手动选择内容');
+		if (fail) fail();
 	}
 	document.body.removeChild(ta);
+}
+
+function copyText(text, okMsg) {
+	function done() {
+		setStatus('ok', okMsg);
+	}
+	function fail() {
+		setStatus('err', '复制失败，请手动选择内容');
+	}
+	if (navigator.clipboard && navigator.clipboard.writeText) {
+		navigator.clipboard.writeText(text).then(done).catch(function () {
+			fallbackCopy(text, done, fail);
+		});
+	} else {
+		fallbackCopy(text, done, fail);
+	}
 }
 
 function bind() {
@@ -248,6 +427,16 @@ function bind() {
 		window.print();
 	});
 	byId('btn-toggle-key').addEventListener('click', toggle_password);
+	byId('btn-export-poster').addEventListener('click', export_poster);
+	byId('btn-copy-pass').addEventListener('click', function () {
+		var form = readForm();
+		if (!form.key || form.encryption === 'nopass') {
+			setStatus('info', '没有可复制的密码');
+			return;
+		}
+		copyText(form.key, '密码已复制');
+	});
+
 	byId('encryption').addEventListener('change', function () {
 		sync_key_field();
 		scheduleLive();
@@ -257,9 +446,26 @@ function bind() {
 
 	['ssid', 'key'].forEach(function (id) {
 		byId(id).addEventListener('input', function () {
+			this.closest('.field') && this.closest('.field').classList.remove('has-error');
 			updateCounts();
 			scheduleLive();
 		});
+	});
+
+	// Enter in fields generates (form has onsubmit=false)
+	byId('wifi-form').addEventListener('keydown', function (e) {
+		if (e.key === 'Enter' && !e.shiftKey) {
+			e.preventDefault();
+			runGenerate(null, { silent: false });
+		}
+	});
+
+	// Cmd/Ctrl+Enter global generate
+	document.addEventListener('keydown', function (e) {
+		if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+			e.preventDefault();
+			runGenerate(null, { silent: false });
+		}
 	});
 
 	byId('btn-copy').addEventListener('click', function () {
@@ -268,21 +474,13 @@ function bind() {
 			setStatus('info', '还没有可复制的二维码内容');
 			return;
 		}
-		function done() {
-			setStatus('ok', '二维码内容已复制');
-		}
-		if (navigator.clipboard && navigator.clipboard.writeText) {
-			navigator.clipboard.writeText(text).then(done).catch(function () {
-				fallbackCopy(text, done);
-			});
-		} else {
-			fallbackCopy(text, done);
-		}
+		copyText(text, '二维码内容已复制');
 	});
 
 	byId('empty-state').classList.add('show');
 	byId('poster').classList.remove('show');
 	setActionsEnabled(false);
+	byId('btn-copy-pass').hidden = true;
 	updateCounts();
 	sync_key_field();
 }
@@ -294,6 +492,7 @@ window.generate = function () {
 	return runGenerate(null, { silent: false });
 };
 window.download_qr = download_qr;
+window.export_poster = export_poster;
 
 if (document.readyState === 'loading') {
 	document.addEventListener('DOMContentLoaded', bind);
