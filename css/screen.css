@@ -220,12 +220,12 @@ code {
   color: var(--ink-3);
 }
 
-/* ===== Studio panels: form | poster ===== */
+/* ===== Studio panels: form | poster — equal height ===== */
 .studio {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 16px;
-  align-items: start;
+  align-items: stretch;
 }
 
 .panel {
@@ -234,6 +234,9 @@ code {
   border-radius: var(--radius);
   box-shadow: var(--shadow-soft);
   padding: 22px 22px 20px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 
 .panel-head {
@@ -243,6 +246,7 @@ code {
   margin-bottom: 18px;
   padding-bottom: 14px;
   border-bottom: 1px solid var(--line);
+  flex-shrink: 0;
 }
 
 .panel-head h2 {
@@ -667,7 +671,8 @@ code {
   align-items: center;
   justify-content: center;
   text-align: center;
-  min-height: 420px;
+  flex: 1;
+  min-height: 280px;
   padding: 28px 16px;
   color: var(--ink-3);
 }
@@ -716,7 +721,10 @@ code {
 }
 
 .poster.show {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .poster-inner {
@@ -729,6 +737,10 @@ code {
   box-shadow: var(--shadow);
   position: relative;
   overflow: hidden;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
 .poster-inner::before {
